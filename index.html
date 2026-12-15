@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src https://rbxgkeyzigjuvmyqimea.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#003366">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APOC 審核">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>APOC 主管審核</title>
+<style>
+:root{--navy:#003366;--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--bg:#f5f7fa;--ok:#0f766e;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 "Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;min-height:50px}
+.top b{font-size:16px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who{font-size:12px;opacity:.85;background:none;border:0;color:#fff;padding:4px 0 4px 8px}
+.back{background:none;border:0;color:#fff;display:flex;align-items:center;gap:2px;font-size:15px;padding:0 6px 0 0}.back i{font-style:normal;font-size:22px;line-height:1;margin-top:-2px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:calc(50px + env(safe-area-inset-top));z-index:4}
+.tabs button{flex:1;border:0;background:none;padding:12px 0;font-size:14px;color:var(--mute);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--navy);font-weight:600;border-color:var(--navy)}
+.cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px}
+.list{padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;display:block;width:100%;text-align:left}
+button.card:active{background:#f8fafc}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.id{font-size:13px;color:var(--mute)}.amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vn{font-weight:600;margin:4px 0 2px;word-break:break-word}.sub{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-right:4px;vertical-align:1px;white-space:nowrap}
+.urg{background:#fef2f2;color:var(--bad)}.old{background:#fffbeb;color:var(--warn)}.nt{background:#eef2ff;color:#3730a3}.jia{background:#ecfeff;color:#0e7490}.obo{background:#fff7ed;color:#9a3412}
+.ok{background:#ecfdf5;color:var(--ok)}.rej{background:#fef2f2;color:var(--bad)}.pend{background:#f1f5f9;color:var(--mute)}
+.sec{background:#fff;border:1px solid var(--line);border-radius:10px;margin:12px;padding:14px}
+.sec h3{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:84px 1fr;row-gap:6px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{word-break:break-word}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mute);font-weight:500;text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px 7px 0;border-bottom:1px solid #f1f5f9;vertical-align:top;word-break:break-word}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0}
+tfoot td{border:0;font-weight:600;padding-top:9px}
+.steps{list-style:none}.steps li{display:flex;gap:10px;padding:7px 0;font-size:14px}.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:#cbd5e1}
+.dot.d{background:var(--ok)}.dot.c{background:var(--navy);box-shadow:0 0 0 3px #dbeafe}.dot.x{background:var(--bad)}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:8px;padding:13px 0;font-weight:600;font-size:15px}
+.btn:disabled{opacity:.55}
+.b-ok{background:var(--navy);color:#fff}.b-gr{background:#f1f5f9}.b-bad{background:var(--bad);color:#fff}
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;z-index:9}.sheet.on{display:flex}
+.sheet>div{background:#fff;width:100%;border-radius:14px 14px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:16px;margin-bottom:6px}.sheet p{font-size:13px;color:var(--mute);margin-bottom:10px}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;min-height:84px;resize:vertical}
+.login{padding:44px 22px}.login h1{font-size:20px;color:var(--navy);margin-bottom:4px}.login .sub{margin-bottom:24px}
+.inp{width:100%;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;font-size:16px;margin-bottom:12px;background:#fff}
+.err{color:var(--bad);font-size:13px;margin:-4px 0 12px;min-height:1px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;display:none;z-index:20;max-width:88vw;text-align:center}
+.note{font-size:12px;color:var(--mute);padding:0 14px 16px;text-align:center}
+.upd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);padding:10px 14px 0}.upd button{border:0;background:none;color:var(--navy);font-weight:600;padding:4px 0}
+.rejbox{margin:4px 12px 16px;text-align:center}.rejlink{width:100%;border:1px solid #fecaca;background:#fff;color:var(--bad);border-radius:8px;padding:12px 0;font-size:14px;font-weight:600}
+.rejbox p{font-size:12px;color:var(--mute);margin-top:6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 0 18px}.chk input{width:18px;height:18px}
+.empty{padding:48px 0;text-align:center;color:var(--mute);font-size:14px}
+.load{padding:48px 0;text-align:center;color:var(--mute);font-size:13px}
+.banner{margin:12px 12px 0;padding:10px 12px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px}
+.menu a,.menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:14px 4px;border-bottom:1px solid var(--line);font-size:15px}
+</style></head><body>
+<div id="app"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet"><div id="sheetIn"></div></div>
+<script>
+'use strict';
+/* APOC 主管審核（手機版）：只審核，不送單。直接呼叫平台既有的 RPC，不保存任何單據資料。 */
+if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('framed')}
+const API='https://rbxgkeyzigjuvmyqimea.supabase.co/rest/v1/rpc/',KEY='sb_publishable_CLh-Yasm_Jiuo9IF4Tt1xA_JEr85GUc',TK='apocm_t',EK='apocm_e';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{const x=Number(n);return isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:2}):''};
+const ERR={AUTH:'登入已失效，請重新登入',BAD_PASSWORD:m=>+m>0?`密碼不正確，還可再試 ${m} 次。`:'密碼不正確。',LOCKED:m=>`密碼錯誤次數過多，這台裝置已暫時鎖定，請 ${m||15} 分鐘後再試。`,
+  RATE_LIMIT:'操作次數過多，請稍後再試',NOT_ENROLLED:'此帳號尚未開通，請聯絡管理者。',DISABLED:'此帳號已被停用，請洽管理者',BAD_EMAIL:'請輸入正確的 Email',
+  BAD_DOMAIN:'此 Email 網域不允許登入',TEMP_EXPIRED:'初始密碼已過期，請在電腦版按「忘記密碼」申請重設。',NEED_PASSWORD:'請輸入密碼',
+  WEAK_PASSWORD:'新密碼至少 8 碼，且需同時包含英文與數字。',PW_IS_INITIAL:'新密碼不能使用初始密碼。',PW_SAME:'新密碼不能與目前的密碼相同。',
+  NOT_PENDING:'這筆已經被處理過，已為您重新整理',NOT_YOUR_TURN:'尚未輪到您審核（需前一關主管先核准），已為您重新整理',FORBIDDEN:'沒有權限執行此操作',NOT_FOUND:'找不到這筆單',BAD_INPUT:'輸入內容不正確（不可含 < >，最多 500 字）'};
+function errMsg(e){const m=(e&&e.message)||String(e);const k=Object.keys(ERR).find(k=>m.includes(k));if(k){const f=ERR[k],a=(m.split(k+':')[1]||'').trim();return typeof f==='function'?f(a):f}
+  return /Failed to fetch|NetworkError|Load failed|network/i.test(m)?'無法連線到伺服器，請檢查網路後再試':'發生錯誤，請稍後再試'}
+let toastT;function toast(t,ms=2400){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',ms)}
+async function rpc(fn,args){
+  const r=await fetch(API+fn,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(args||{}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status))}
+  return j}
+/* token：勾「記住」存在這支手機（localStorage），否則只到關閉瀏覽器為止（sessionStorage） */
+const store={get(){try{return localStorage.getItem(TK)||sessionStorage.getItem(TK)||''}catch(e){return ''}},
+  set(t,rem){try{localStorage.removeItem(TK);sessionStorage.removeItem(TK);(rem?localStorage:sessionStorage).setItem(TK,t)}catch(e){}},
+  clear(){try{localStorage.removeItem(TK);sessionStorage.removeItem(TK)}catch(e){}}};
+const S={tok:store.get(),name:'',email:'',tab:'todo',L:[],J:[],sig:'',at:null,busy:false,cur:null};
+const twTime=d=>{try{return new Date(d).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}};
+const daysSince=d=>{const t=Date.parse(d);return isFinite(t)?Math.floor((Date.now()-t)/86400000):0};
+const maskEm=e=>{const[a,b]=String(e||'').split('@');return a?(a.slice(0,2)+'•••@'+(b||'')):''};
+
+/* ---------- 登入 ---------- */
+function viewLogin(msg){S.cur=null;
+  let last='';try{last=localStorage.getItem(EK)||''}catch(e){}
+  app.innerHTML=`<div class="top"><b>APOC 主管審核</b></div><div class="login"><h1>主管登入</h1><div class="sub">使用與電腦版相同的 Email 與密碼。手機版僅供審核主管使用。</div>
+  <input class="inp" id="em" type="email" inputmode="email" autocomplete="username" placeholder="first.last@cevalogistics.com" value="${esc(last)}">
+  <input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="密碼">
+  <div class="err" id="er">${esc(msg||'')}</div>
+  <label class="chk"><input type="checkbox" id="rm" checked> 記住我的登入（這支手機下次直接進入）</label>
+  <button class="btn b-ok" style="width:100%" id="go">登入</button></div>
+  <div class="note">忘記密碼請在電腦版平台的登入頁申請重設</div>`;
+  const go=$('#go'),sub=async()=>{const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,rm=$('#rm').checked;$('#er').textContent='';
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#er').textContent=ERR.BAD_EMAIL;return}
+    if(!pw){$('#er').textContent=ERR.NEED_PASSWORD;return}
+    go.disabled=true;go.textContent='登入中…';
+    try{const r=await rpc('login_pw',{p_email:em,p_pw:pw});
+      if(!r||!r.ok){if(r&&r.err==='MUST_CHANGE'){viewChange(em,pw,rm);return}throw new Error(r&&r.err||'ERR')}
+      if(!r.pw){try{await rpc('logout',{p_token:r.token})}catch(e){}throw new Error('NOT_SUPERVISOR')}
+      done(r,rm,em)}
+    catch(e){$('#er').textContent=String(e.message).includes('NOT_SUPERVISOR')?'手機版僅供審核主管（需密碼的帳號）使用。':errMsg(e);go.disabled=false;go.textContent='登入'}};
+  go.onclick=sub;$('#pw').onkeydown=e=>{if(e.key==='Enter')sub()}}
+function viewChange(em,oldPw,rm){
+  app.innerHTML=`<div class="top"><b>設定新密碼</b></div><div class="login"><h1>首次登入</h1><div class="sub">請設定您自己的密碼：至少 8 碼，需同時包含英文與數字。之後電腦版也使用這組密碼。</div>
+  <input class="inp" id="n1" type="password" autocomplete="new-password" placeholder="新密碼">
+  <input class="inp" id="n2" type="password" autocomplete="new-password" placeholder="再輸入一次新密碼">
+  <div class="err" id="er"></div><button class="btn b-ok" style="width:100%" id="go">設定並登入</button>
+  <button class="btn b-gr" style="width:100%;margin-top:10px" id="cx">取消</button></div>`;
+  $('#cx').onclick=()=>viewLogin();
+  $('#go').onclick=async()=>{const a=$('#n1').value,b=$('#n2').value,go=$('#go');$('#er').textContent='';
+    if(a!==b){$('#er').textContent='兩次輸入的新密碼不一致';return}
+    if(a.length<8||!/[A-Za-z]/.test(a)||!/[0-9]/.test(a)){$('#er').textContent=ERR.WEAK_PASSWORD;return}
+    go.disabled=true;try{const r=await rpc('pw_change',{p_email:em,p_old:oldPw,p_new:a});if(!r||!r.ok)throw new Error(r&&r.err||'ERR');toast('密碼已設定');done(r,rm,em)}
+    catch(e){$('#er').textContent=errMsg(e);go.disabled=false}}}
+function done(r,rm,em){S.tok=r.token;S.name=r.name||'';S.email=r.email||em;store.set(r.token,rm);try{localStorage.setItem(EK,rm?em:'')}catch(e){}
+  history.replaceState({v:'list'},'');S.L=[];S.J=[];S.sig='';S.at=null;viewList(true);load(true);startPoll()}
+async function logout(){const t=S.tok;stopPoll();S.tok='';store.clear();try{if(t)await rpc('logout',{p_token:t})}catch(e){}history.replaceState({},'');viewLogin()}
+function authFail(){stopPoll();S.tok='';store.clear();history.replaceState({},'');viewLogin(ERR.AUTH)}
+
+/* ---------- 資料 ---------- */
+async function load(force){if(!S.tok||S.busy)return;S.busy=true;
+  try{const d=await rpc('appr_digest',{p_token:S.tok});
+    if(force||!d||d.sig!==S.sig||!S.at){const [L,J]=await Promise.all([rpc('my_approvals',{p_token:S.tok,p_hist:30}),rpc('jia_my_approvals',{p_token:S.tok,p_hist:30})]);
+      S.L=Array.isArray(L)?L:[];S.J=Array.isArray(J)?J:[];S.sig=(d&&d.sig)||''}
+    S.at=new Date();rerender()}
+  catch(e){if(String(e.message).includes('AUTH')){authFail();return}toast(errMsg(e))}
+  finally{S.busy=false}}
+function items(){
+  const R=S.L.map(r=>{const d=r.data||{},v=d.vendor||{};return {k:'R',id:r.id,raw:r,d,pending:r.status==='pending'&&!r.mine,mine:r.mine,status:r.status,
+    vn:[v.nameEn,v.nameZh].filter(Boolean).join(' '),who:(d.applicant&&d.applicant.name)||r.requester,dept:d.dept,total:d.total,at:r.at,
+    urg:!!d.early||/URGENT/.test(d.title||''),nt:d.kind==='N',obo:r.onBehalf,needs:r.needs||[],decidedAt:r.decidedAt}});
+  const J=S.J.map(r=>{const d=r.data||{},v=d.vendor||{};return {k:'J',id:r.id,raw:r,d,pending:r.status==='pending'&&!r.mine,mine:r.mine,status:r.status,
+    vn:[v.nameEn,v.nameZh].filter(Boolean).join(' '),who:(d.applicant&&d.applicant.name)||r.requester,dept:d.dept,total:d.totalTwd,at:r.at,
+    urg:false,nt:false,obo:r.onBehalf,needs:r.needs||[],decidedAt:r.decidedAt}});
+  return R.concat(J)}
+const todo=()=>items().filter(x=>x.pending).sort((a,b)=>(b.urg-a.urg)||(Date.parse(a.at)-Date.parse(b.at)));
+const hist=()=>items().filter(x=>!x.pending&&x.mine).sort((a,b)=>Date.parse(b.decidedAt||b.at)-Date.parse(a.decidedAt||a.at));
+function tags(x){const dd=daysSince(x.at);return (x.k==='J'?'<span class="tag jia">JIA</span>':'')+(x.nt?'<span class="tag nt">NON-TRADE</span>':'')+(x.urg?'<span class="tag urg">URGENT</span>':'')
+  +(dd>=2?`<span class="tag old">已等待 ${dd} 天</span>`:'')+(x.obo?`<span class="tag obo">代理</span>`:'')}
+
+/* ---------- 清單 ---------- */
+function rerender(){if(!S.tok)return;const st=history.state||{};if(st.v==='detail'){const x=items().find(i=>i.k+i.id===st.key);if(x&&x.pending){viewDetail(x,true);return}if(x){viewDetail(x,true);return}}viewList()}
+function viewList(loading){S.cur=null;const T=todo(),H=hist();
+  app.innerHTML=`<div class="top"><b>主管審核</b><button class="who" id="me">${esc(S.name||maskEm(S.email))} ▾</button></div>
+  <div class="tabs"><button class="${S.tab==='todo'?'on':''}" data-t="todo">待我審核${T.length?`<span class="cnt">${T.length}</span>`:''}</button><button class="${S.tab==='hist'?'on':''}" data-t="hist">已審紀錄</button></div>
+  <div class="upd"><span>資料與電腦版同步・${S.at?'更新於 '+esc(twTime(S.at)):'讀取中'}</span><button id="rf">重新整理</button></div>
+  <div class="list">${loading&&!S.at?'<div class="load">讀取中…</div>':S.tab==='todo'?(T.length?T.map(cardHtml).join(''):'<div class="empty">目前沒有待您審核的單</div>')
+   :(H.length?H.map(histHtml).join(''):'<div class="empty">最近沒有審核紀錄</div>')}</div>
+  <div class="note">附件與發票不在平台保存，需要時請向申請人索取</div>`;
+  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;viewList()});
+  $('#rf').onclick=()=>{load(true).then(()=>toast('已更新'))};$('#me').onclick=openMenu;
+  app.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const x=items().find(i=>i.k+i.id===b.dataset.key);if(x){history.pushState({v:'detail',key:b.dataset.key},'');viewDetail(x)}})}
+function cardHtml(x){return `<button class="card" data-key="${esc(x.k+x.id)}"><div class="row"><span class="id">${esc(x.id)}</span><span class="amt">TWD ${fmt(x.total)}</span></div>
+  <div class="vn">${esc(x.vn)}</div><div class="sub">${tags(x)}${esc(x.who)}・${esc(x.dept||'')}</div></button>`}
+function histHtml(x){const res=x.mine==='approve'?'<span class="tag ok">已核准</span>':x.mine==='reject'?'<span class="tag rej">已退回</span>':'';
+  const st=x.status==='approved'?'全部核准':x.status==='rejected'?'已退回':x.status==='pending'?'審核中':x.status==='none'?'':esc(x.status||'');
+  return `<button class="card" data-key="${esc(x.k+x.id)}"><div class="row"><span class="id">${esc(x.id)}</span><span class="amt">TWD ${fmt(x.total)}</span></div>
+  <div class="vn">${esc(x.vn)}</div><div class="sub">${x.k==='J'?'<span class="tag jia">JIA</span>':''}${res}${esc(x.who)}${st?'・'+st:''}</div></button>`}
+
+/* ---------- 明細 ---------- */
+function stepsHtml(x){const N=x.needs||[];const pend=N.filter(n=>!n.decision).map(n=>+n.rank||0);const cur=pend.length?Math.min(...pend):null;const me=(x.obo||S.email);
+  return N.map(n=>{const r=+n.rank||0,dc=n.decision==='approve'?'d':n.decision==='reject'?'x':(x.status==='pending'&&r===cur?'c':'');
+    const who=esc(n.name||n.email)+(n.email===me&&x.pending?(x.obo?'（您代理）':'（您）'):'');
+    const st=n.decision==='approve'?'已核准'+(n.at?' '+esc(twTime(n.at)):'')+(n.actedBy?`・由 ${esc(n.actedByName||n.actedBy)} 代理`:''):n.decision==='reject'?'已退回':dc==='c'?(n.email===me&&x.pending?'輪到您審核':'審核中'):'待前一關';
+    return `<li><span class="dot ${dc}"></span><div><div>${who}</div><div class="sub">${esc(n.pos||n.tier||'')}・${st}</div></div></li>`}).join('')}
+function linesHtml(x){const d=x.d;
+  if(x.k==='J'){const L=d.lines||[];return `<div class="tw"><table><thead><tr><th>JOBFILE</th><th>原因</th><th class="n">金額</th></tr></thead><tbody>${L.map(l=>`<tr><td>${esc(l.jobfile)}<div class="sub">${esc(l.charge||'')}</div></td><td>${esc(l.reason||'')}</td><td class="n">${esc(l.currency||'')} ${fmt(l.amount)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td colspan="2">異動金額（台幣，絕對值加總）</td><td class="n">${fmt(d.totalTwd)}</td></tr></tfoot></table></div>`}
+  const L=d.lines||[],nt=d.kind==='N';
+  const body=L.map(l=>nt?`<tr><td>${esc(l.bu||l.jobfile)}</td><td>${esc(l.item||'')}${l.zz?' <span class="tag pend">免稅</span>':''}</td><td class="n">${fmt(l.amount)}</td></tr>`
+    :`<tr><td>${esc(l.jobfile)}</td><td>${esc(l.purc||'')} ${esc(l.item||'')}${l.zz||l.noVat?' <span class="tag pend">免稅</span>':''}</td><td class="n">${fmt(l.amount)}</td></tr>`).join('');
+  const cs=nt&&Array.isArray(d.codes)&&d.codes.length?`<div style="margin-top:12px"><h3>CODE STRING</h3><div class="tw"><table><thead><tr><th>BU</th><th>O/S</th><th>ExplRem</th></tr></thead><tbody>${d.codes.map(c=>`<tr><td>${esc(c.bu)}</td><td>${esc(c.os)}</td><td>${esc(c.er)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+  return `<div class="tw"><table><thead><tr><th>${nt?'BU':'JOBFILE'}</th><th>項目</th><th class="n">未稅金額</th></tr></thead><tbody>${body}</tbody>
+  <tfoot><tr><td colspan="2" style="font-weight:400;color:var(--mute)">未稅小計</td><td class="n" style="font-weight:400">${fmt(d.subTotal)}</td></tr><tr><td colspan="2" style="font-weight:400;color:var(--mute)">稅額</td><td class="n" style="font-weight:400">${fmt(d.vatTotal)}</td></tr><tr><td colspan="2">含稅總額</td><td class="n">${fmt(d.total)}</td></tr></tfoot></table></div>${cs}`}
+function viewDetail(x,keep){S.cur=x;const d=x.d,v=d.vendor||{};const y=window.scrollY;
+  app.innerHTML=`<div class="top"><button class="back" id="bk"><i>‹</i>返回</button><b style="text-align:center;margin-right:52px">${esc(x.id)}</b></div>
+  ${x.obo&&x.pending?`<div class="banner">您正在代理 <b>${esc((x.needs.find(n=>n.email===x.obo)||{}).name||x.obo)}</b> 審核這一關</div>`:''}
+  <div class="sec"><div class="row"><span class="sub">${tags(x)||'&nbsp;'}</span><span class="amt" style="font-size:20px">TWD ${fmt(x.total)}</span></div>
+  <dl class="kv" style="margin-top:10px"><dt>廠商</dt><dd>${esc(x.vn)}${v.org?`<div class="sub">ORG ${esc(v.org)}</div>`:''}</dd><dt>申請人</dt><dd>${esc(x.who)}</dd><dt>DEPT</dt><dd>${esc(x.dept||'')}</dd>
+  ${x.k==='R'?`<dt>付款條件</dt><dd>${esc(v.payTerms||'')}</dd>${d.kind==='N'&&d.alloc?`<dt>分攤方式</dt><dd>${esc(d.alloc.name||'')}</dd>`:''}${d.backup?'<dt>發票</dt><dd>發票／憑證候補</dd>':''}`:`<dt>異動級距</dt><dd>${esc(x.raw.tier||d.tier||'')}</dd>`}
+  ${d.note?`<dt>備註</dt><dd>${esc(d.note)}</dd>`:''}<dt>送出時間</dt><dd>${esc(twTime(x.at))}</dd></dl></div>
+  <div class="sec"><h3>明細</h3>${linesHtml(x)}</div>
+  <div class="sec"><h3>審核進度</h3><ul class="steps">${stepsHtml(x)}</ul></div>
+  ${x.pending?`<div class="rejbox"><button class="rejlink" id="rj">退回給申請人（需填原因）</button><p>退回後申請人會收到通知，可修改後重新送出</p></div>`:''}
+  <div class="note">附件與發票不在平台保存，需要時請向申請人索取</div>
+  ${x.pending?`<div class="bar"><button class="btn b-ok" id="ap">核准這筆</button></div>`:''}`;
+  if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);
+  $('#bk').onclick=()=>history.back();
+  if(x.pending){$('#ap').onclick=()=>confirmApprove(x);$('#rj').onclick=()=>openReject(x)}}
+
+/* ---------- 核准／退回 ---------- */
+function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+function confirmApprove(x){sheet(`<h2>核准 ${esc(x.id)}？</h2><p>${esc(x.vn)}・TWD ${fmt(x.total)}${x.obo?'<br>（代理審核）':''}</p>
+  <div style="display:flex;gap:10px;margin-top:6px"><button class="btn b-gr" id="sc">取消</button><button class="btn b-ok" id="sk">確認核准</button></div>`);
+  $('#sc').onclick=closeSheet;$('#sk').onclick=()=>decide(x,'approve','',$('#sk'))}
+function openReject(x){sheet(`<h2>退回給申請人</h2><p>請填寫退回原因，申請人會在通知看到。</p><textarea id="why" maxlength="500" placeholder="例如：金額與發票不符，請確認"></textarea>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn b-gr" id="sc">取消</button><button class="btn b-bad" id="sk">確認退回</button></div>`);
+  $('#sc').onclick=closeSheet;$('#sk').onclick=()=>{const w=$('#why').value.trim();if(!w){toast('請填寫退回原因');return}if(/[<>]/.test(w)){toast('原因不可含 < >');return}decide(x,'reject',w,$('#sk'))}}
+async function decide(x,dec,note,btn){btn.disabled=true;
+  try{await rpc(x.k==='J'?'jia_decide':'decide_request',{p_token:S.tok,p_id:x.id,p_decision:dec,p_note:note||null});
+    closeSheet();toast((dec==='approve'?'已核准 ':'已退回 ')+x.id);S.sig='';history.replaceState({v:'list'},'');await load(true);viewList()}
+  catch(e){const m=String(e.message);closeSheet();if(m.includes('AUTH')){authFail();return}toast(errMsg(e),3200);
+    if(/NOT_PENDING|NOT_YOUR_TURN|NOT_FOUND/.test(m)){history.replaceState({v:'list'},'');await load(true);viewList()}else btn.disabled=false}}
+
+/* ---------- 帳號選單 ---------- */
+function openMenu(){sheet(`<h2>${esc(S.name)}</h2><p>${esc(maskEm(S.email))}</p><div class="menu"><button id="m1">重新整理</button><button id="m2" style="color:var(--bad)">登出這支手機</button></div>
+  <button class="btn b-gr" style="width:100%;margin-top:12px" id="sc">關閉</button>`);
+  $('#sc').onclick=closeSheet;$('#m1').onclick=()=>{closeSheet();load(true)};$('#m2').onclick=()=>{closeSheet();logout()}}
+
+/* ---------- 同步：開啟、回到前景、每 30 秒 ---------- */
+let pollT=null;function startPoll(){stopPoll();pollT=setInterval(()=>{if(document.visibilityState==='visible')load(false)},30000)}
+function stopPoll(){if(pollT)clearInterval(pollT);pollT=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.tok)load(false)});
+window.onpopstate=e=>{const st=e.state||{};if(!S.tok){viewLogin();return}if(st.v==='detail'){const x=items().find(i=>i.k+i.id===st.key);if(x){viewDetail(x);return}}closeSheet();viewList()};
+
+(async function init(){
+  if(!S.tok){viewLogin();return}
+  try{const m=await rpc('me',{p_token:S.tok});if(!m||!m.email||!m.pw){authFail();return}S.name=m.name;S.email=m.email}
+  catch(e){if(String(e.message).includes('AUTH')){authFail();return}app.innerHTML='<div class="top"><b>APOC 主管審核</b></div><div class="empty">'+esc(errMsg(e))+'<br><br><button class="btn b-ok" style="padding:10px 24px;flex:none" onclick="location.reload()">重試</button></div>';return}
+  history.replaceState({v:'list'},'');viewList(true);await load(true);startPoll()})();
+</script></body></html>
